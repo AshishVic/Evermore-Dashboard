@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Evermore Arcade — Release Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+[data-theme="dark"] {
+  --bg:#0b0c10;--surface:#13141a;--surface2:#1c1e27;--border:#2a2d3a;
+  --text:#e8eaf0;--muted:#7b8099;--card-shadow:0 4px 24px rgba(0,0,0,.45);
+  --done-bg:#0f1612;--done-border:#1e2e24;
+}
+[data-theme="light"] {
+  --bg:#f3f4f8;--surface:#ffffff;--surface2:#f0f1f5;--border:#dde0ea;
+  --text:#1a1c26;--muted:#7b84a0;--card-shadow:0 4px 20px rgba(0,0,0,.08);
+  --done-bg:#f0faf5;--done-border:#c8ecd9;
+}
+:root{--accent:#f0c040;--accent2:#3d9df2;--green:#3ecf8e;--red:#e05c7e;--purple:#a78bfa;--radius:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;transition:background .25s,color .25s;}
+.shell{display:grid;grid-template-rows:64px 1fr;height:100vh;overflow:hidden;}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:20px;transition:background .25s;}
+.topbar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:-.5px;color:var(--accent);}
+.topbar-logo span{color:var(--text);}
+.topbar-tabs{display:flex;gap:4px;}
+.tab-btn{padding:6px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;background:transparent;color:var(--muted);transition:all .2s;}
+.tab-btn.active{background:var(--accent);color:#000;}
+.tab-btn:hover:not(.active){background:var(--border);color:var(--text);}
+.topbar-right{display:flex;gap:10px;align-items:center;}
+.theme-toggle{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:6px;color:var(--text);transition:all .2s;font-family:'DM Mono',monospace;}
+.theme-toggle:hover{border-color:var(--accent);}
+.btn{padding:7px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;transition:all .18s;}
+.btn-primary{background:var(--accent);color:#000;}
+.btn-primary:hover{background:#ffd060;}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent);}
+.btn-danger{background:transparent;border:1px solid var(--red);color:var(--red);}
+.btn-danger:hover{background:var(--red);color:#fff;}
+.btn-sm{padding:4px 10px;font-size:11px;}
+.main{display:flex;overflow:hidden;height:100%;}
+.sidebar{width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);padding:20px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;transition:background .25s;}
+.sidebar-section{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:12px 8px 4px;}
+.version-item{padding:8px 12px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;transition:all .15s;border:1px solid transparent;}
+.version-item:hover{background:var(--surface2);}
+.version-item.active{background:var(--surface2);border-color:var(--accent);}
+.version-item .vname{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;}
+.version-item .vtasks{font-size:10px;color:var(--muted);}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600;}
+.badge-released{background:#1a3a2e;color:var(--green);}
+.badge-inprogress{background:#2a2010;color:var(--accent);}
+.badge-planned{background:#1e1f2e;color:var(--purple);}
+[data-theme="light"] .badge-released{background:#d4f5e5;color:#10845a;}
+[data-theme="light"] .badge-inprogress{background:#fef3cc;color:#b07800;}
+[data-theme="light"] .badge-planned{background:#ede9fc;color:#6d28d9;}
+.content{flex:1;overflow-y:auto;padding:24px;}
+.page{display:none;}
+.page.active{display:block;}
+.version-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:20px;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;transition:background .25s;}
+.vh-left{flex:1;}
+.vh-title{font-family:'Syne',sans-serif;font-weight:800;font-size:26px;color:var(--accent);}
+.vh-subtitle{font-size:12px;color:var(--muted);margin-top:4px;}
+.vh-desc{font-size:13px;color:var(--text);margin-top:10px;line-height:1.6;}
+.vh-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;}
+.vh-stats{display:flex;gap:14px;margin-top:14px;flex-wrap:wrap;}
+.stat-chip{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 16px;text-align:center;}
+.stat-num{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;}
+.stat-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;}
+.section-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.progress-wrap{margin-top:14px;max-width:420px;}
+.progress-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px;}
+.progress-track{height:8px;background:var(--surface2);border-radius:20px;overflow:hidden;border:1px solid var(--border);}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--green),var(--accent2));transition:width .6s cubic-bezier(.4,0,.2,1);}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.filter-select{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 12px;border-radius:8px;font-family:'DM Mono',monospace;font-size:12px;cursor:pointer;}
+.filter-select:focus{outline:none;border-color:var(--accent);}
+.search-input{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:8px;font-family:'DM Mono',monospace;font-size:12px;width:200px;}
+.search-input:focus{outline:none;border-color:var(--accent);}
+.search-input::placeholder{color:var(--muted);}
+.filters-right{margin-left:auto;display:flex;gap:8px;}
+.status-lanes{display:flex;gap:8px;margin-bottom:16px;}
+.lane{flex:1;background:var(--surface2);border:1.5px dashed var(--border);border-radius:10px;padding:8px 12px;font-size:11px;color:var(--muted);text-align:center;font-weight:600;text-transform:uppercase;letter-spacing:.5px;transition:all .2s;cursor:default;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;}
+.lane.drag-target{border-style:solid;border-color:var(--accent2);background:rgba(61,157,242,.07);color:var(--accent2);}
+.lane .lane-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0;}
+.task-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+.task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.task-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--radius) var(--radius) 0 0;}
+.task-card.p-critical::before{background:var(--red);}
+.task-card.p-high::before{background:var(--accent);}
+.task-card.p-medium::before{background:var(--accent2);}
+.task-card.p-low::before{background:var(--green);}
+.task-card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:var(--card-shadow);}
+.task-card.is-done{background:var(--done-bg);border-color:var(--done-border);opacity:.78;}
+.task-card.is-done .tc-title{text-decoration:line-through;color:var(--muted);}
+.task-card.is-done:hover{opacity:1;border-color:var(--green);transform:translateY(-1px);}
+.task-card.dragging{opacity:.35;transform:scale(.96);}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.tc-title{font-family:'Syne',sans-serif;font-weight:700;font-size:14px;line-height:1.3;flex:1;}
+.tc-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;}
+.task-card:hover .tc-actions{opacity:1;}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;color:var(--muted);transition:all .15s;}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);}
+.tc-desc{font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px;}
+.tc-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:10px;font-weight:500;}
+.tag-version{background:#1e2130;color:var(--accent2);border:1px solid #2a3a55;}
+.tag-date{background:#1a2220;color:var(--green);border:1px solid #1e3530;}
+[data-theme="light"] .tag-version{background:#e8f0fd;color:#2563eb;border-color:#c0d4f8;}
+[data-theme="light"] .tag-date{background:#e6faf3;color:#10845a;border-color:#b8ebd6;}
+.tag-status.todo{background:#1e1f2e;color:var(--muted);border:1px solid #2a2d3a;}
+.tag-status.inprogress{background:#2a2010;color:var(--accent);border:1px solid #3a3015;}
+.tag-status.done{background:#1a3a2e;color:var(--green);border:1px solid #1e3530;}
+.tag-status.blocked{background:#2a1520;color:var(--red);border:1px solid #3a1a25;}
+[data-theme="light"] .tag-status.todo{background:#f0f1f5;color:var(--muted);border-color:#dde0ea;}
+[data-theme="light"] .tag-status.inprogress{background:#fef8e6;color:#b07800;border-color:#f5dfa0;}
+[data-theme="light"] .tag-status.done{background:#e6faf3;color:#10845a;border-color:#b8ebd6;}
+[data-theme="light"] .tag-status.blocked{background:#fde8ee;color:#c0264a;border-color:#f5b8c8;}
+.prio-dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+.prio-label{font-size:10px;display:flex;align-items:center;gap:4px;}
+.avatar{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;font-family:'Syne',sans-serif;flex-shrink:0;border:1.5px solid rgba(255,255,255,.15);}
+.done-section{margin-top:28px;}
+.done-section-header{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:12px 16px;background:var(--done-bg);border:1px solid var(--done-border);border-radius:var(--radius);transition:all .2s;}
+.done-section-header:hover{border-color:var(--green);}
+.ds-title{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--green);}
+.ds-count{font-size:11px;color:var(--muted);background:var(--surface2);padding:2px 8px;border-radius:20px;border:1px solid var(--border);}
+.done-chevron{margin-left:auto;font-size:11px;color:var(--muted);transition:transform .25s;display:inline-block;}
+.done-chevron.open{transform:rotate(180deg);}
+.done-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;overflow:hidden;max-height:0;transition:max-height .45s ease,padding .3s;}
+.done-grid.expanded{max-height:3000px;padding:14px 0 0;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;width:540px;max-width:95vw;max-height:90vh;overflow-y:auto;padding:28px;position:relative;transform:translateY(20px);transition:transform .2s,background .25s;}
+.modal-overlay.open .modal{transform:translateY(0);}
+.modal-title{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;margin-bottom:20px;color:var(--accent);}
+.modal-close{position:absolute;top:18px;right:18px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;}
+.modal-close:hover{color:var(--text);border-color:var(--accent);}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+.form-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;}
+.form-input,.form-select,.form-textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:'DM Mono',monospace;font-size:12px;transition:border-color .15s;}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:var(--accent);}
+.form-textarea{resize:vertical;min-height:80px;}
+.form-select option{background:var(--surface2);}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1px solid var(--border);}
+.vm-change-row{display:flex;gap:8px;margin-bottom:8px;}
+.vm-change-row .form-input{flex:1;}
+.timeline-list{display:flex;flex-direction:column;position:relative;}
+.timeline-list::before{content:'';position:absolute;left:110px;top:0;bottom:0;width:2px;background:var(--border);}
+.tl-item{display:flex;align-items:flex-start;padding:0 0 32px;}
+.tl-date-col{width:110px;text-align:right;padding-right:28px;padding-top:2px;font-size:11px;color:var(--muted);flex-shrink:0;}
+.tl-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--bg);flex-shrink:0;margin-top:2px;z-index:1;position:relative;}
+.tl-dot.released{background:var(--green);}
+.tl-dot.inprogress{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.tl-dot.planned{background:var(--purple);}
+.tl-content{flex:1;padding-left:20px;}
+.tl-ver{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;margin-bottom:4px;}
+.tl-tasks-count{font-size:11px;color:var(--muted);margin-bottom:8px;}
+.tl-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.tl-chip{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:3px 10px;font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;}
+.future-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.future-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:all .2s;}
+.future-card:hover{border-color:var(--purple);}
+.future-ver{font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--purple);}
+.future-task-row{font-size:11px;color:var(--muted);display:flex;gap:8px;align-items:center;margin-bottom:4px;}
+.future-task-row::before{content:'·';color:var(--purple);font-size:16px;line-height:1;}
+.empty-state{text-align:center;padding:60px 20px;color:var(--muted);}
+.empty-state .es-icon{font-size:40px;margin-bottom:12px;}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--green);color:var(--green);padding:10px 18px;border-radius:10px;font-size:12px;z-index:9999;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;}
+.toast.show{opacity:1;transform:translateY(0);}
+@media(max-width:700px){.sidebar{display:none;}.form-grid{grid-template-columns:1fr;}.status-lanes{display:none;}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="topbar">
+  <div class="topbar-logo">Evermore <span>Arcade</span></div>
+  <div class="topbar-tabs">
+    <button class="tab-btn active" onclick="switchPage('tasks')">Tasks</button>
+    <button class="tab-btn" onclick="switchPage('timeline')">Timeline</button>
+    <button class="tab-btn" onclick="switchPage('future')">Future Releases</button>
+  </div>
+  <div class="topbar-right">
+    <span id="syncStatus" style="font-size:11px;color:var(--muted);opacity:0;transition:opacity .4s;white-space:nowrap"></span>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 Dark</button>
+    <button class="btn btn-outline" onclick="openVersionModal()">+ Version</button>
+    <button class="btn btn-primary" onclick="openTaskModal()">+ Add Task</button>
+  </div>
+</header>
+
+<div class="main">
+  <aside class="sidebar">
+    <div class="sidebar-section">Versions</div>
+    <div id="sidebarVersions"></div>
+  </aside>
+
+  <div class="content">
+    <div class="page active" id="page-tasks">
+      <div id="versionHeader" class="version-header">
+        <div style="color:var(--muted);font-size:13px">⏳ Connecting to database…</div>
+      </div>
+      <div class="status-lanes">
+        <div class="lane" ondragover="laneDragOver(event,this)" ondragleave="laneDragLeave(this)" ondrop="laneDrop(event,'todo')"><span class="lane-dot" style="background:var(--muted)"></span>To Do</div>
+        <div class="lane" ondragover="laneDragOver(event,this)" ondragleave="laneDragLeave(this)" ondrop="laneDrop(event,'inprogress')"><span class="lane-dot" style="background:var(--accent)"></span>In Progress</div>
+        <div class="lane" ondragover="laneDragOver(event,this)" ondragleave="laneDragLeave(this)" ondrop="laneDrop(event,'blocked')"><span class="lane-dot" style="background:var(--red)"></span>Blocked</div>
+        <div class="lane" ondragover="laneDragOver(event,this)" ondragleave="laneDragLeave(this)" ondrop="laneDrop(event,'done')"><span class="lane-dot" style="background:var(--green)"></span>✓ Done</div>
+      </div>
+      <div class="filters">
+        <input class="search-input" id="searchInput" placeholder="Search tasks…" oninput="renderTasks()"/>
+        <select class="filter-select" id="filterAssignee" onchange="renderTasks()"><option value="">All Assignees</option></select>
+        <select class="filter-select" id="filterStatus" onchange="renderTasks()">
+          <option value="">All Statuses</option><option value="todo">To Do</option>
+          <option value="inprogress">In Progress</option><option value="done">Done</option><option value="blocked">Blocked</option>
+        </select>
+        <select class="filter-select" id="filterPriority" onchange="renderTasks()">
+          <option value="">All Priorities</option><option value="critical">Critical</option>
+          <option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option>
+        </select>
+        <div class="filters-right"><button class="btn btn-outline btn-sm" onclick="exportTasks()">↓ Export</button></div>
+      </div>
+      <div class="task-grid" id="taskGrid"></div>
+      <div class="done-section" id="doneSection" style="display:none">
+        <div class="done-section-header" onclick="toggleDone()">
+          <span>✅</span>
+          <span class="ds-title">Completed</span>
+          <span class="ds-count" id="doneCount">0 tasks</span>
+          <span class="done-chevron" id="doneChevron">▼</span>
+        </div>
+        <div class="done-grid" id="doneGrid"></div>
+      </div>
+    </div>
+
+    <div class="page" id="page-timeline">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px">Release Timeline</div>
+      </div>
+      <div class="timeline-list" id="timelineList"></div>
+    </div>
+
+    <div class="page" id="page-future">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+        <div style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px">Future Releases</div>
+        <button class="btn btn-outline" onclick="openVersionModal(true)">+ Plan Release</button>
+      </div>
+      <div class="future-grid" id="futureGrid"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title" id="taskModalTitle">Add Task</div>
+    <button class="modal-close" onclick="closeTaskModal()">✕</button>
+    <div class="form-grid">
+      <div class="form-group full"><label class="form-label">Task Title *</label><input class="form-input" id="tTitle" placeholder="e.g. Main Menu Redesign"/></div>
+      <div class="form-group full"><label class="form-label">Description</label><textarea class="form-textarea" id="tDesc" placeholder="Describe the task…"></textarea></div>
+      <div class="form-group"><label class="form-label">Assignee *</label><input class="form-input" id="tAssignee" placeholder="Name"/></div>
+      <div class="form-group"><label class="form-label">Version *</label><select class="form-select" id="tVersion"></select></div>
+      <div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="tDue" type="date"/></div>
+      <div class="form-group"><label class="form-label">Priority</label>
+        <select class="form-select" id="tPriority">
+          <option value="low">Low</option><option value="medium" selected>Medium</option>
+          <option value="high">High</option><option value="critical">Critical</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="tStatus">
+          <option value="todo">To Do</option><option value="inprogress">In Progress</option>
+          <option value="done">Done</option><option value="blocked">Blocked</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeTaskModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<!-- VERSION MODAL -->
+<div class="modal-overlay" id="versionModal">
+  <div class="modal">
+    <div class="modal-title" id="versionModalTitle">Add Version</div>
+    <button class="modal-close" onclick="closeVersionModal()">✕</button>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Version Number *</label><input class="form-input" id="vNumber" placeholder="e.g. v1.63"/></div>
+      <div class="form-group"><label class="form-label">Release Date</label><input class="form-input" id="vDate" type="date"/></div>
+      <div class="form-group"><label class="form-label">Status</label>
+        <select class="form-select" id="vStatus">
+          <option value="planned">Planned</option><option value="inprogress">In Progress</option><option value="released">Released</option>
+        </select>
+      </div>
+      <div class="form-group full"><label class="form-label">Description</label><textarea class="form-textarea" id="vDesc" placeholder="What's in this version?"></textarea></div>
+      <div class="form-group full">
+        <label class="form-label">Changelog Items</label>
+        <div id="changelogItems"></div>
+        <button class="btn btn-outline btn-sm" style="margin-top:8px;align-self:flex-start" onclick="addChangelogRow()">+ Add Change</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeVersionModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveVersion()">Save Version</button>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE CONFIRM -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal" style="width:360px">
+    <div class="modal-title" style="color:var(--red)">Delete Task?</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:20px">This action cannot be undone.</p>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeDeleteModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let versions = [], tasks = [];
+let selectedVersion  = null;
+let editingTaskId    = null;
+let editingVersionId = null;
+let deletingTaskId   = null;
+let doneExpanded     = false;
+let draggingId       = null;
+let isDark           = true;
+try { isDark = localStorage.getItem('ea_theme') !== 'light'; } catch(e) {}
+
+// ─── API HELPER ────────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+  return res.json();
+}
+
+function setSyncStatus(msg, color) {
+  const el = document.getElementById('syncStatus');
+  el.textContent = msg; el.style.color = color; el.style.opacity = '1';
+  setTimeout(() => { el.style.opacity = '0'; }, 2000);
+}
+
+// ─── AVATAR ────────────────────────────────────────────────────────────────────
+const AVATAR_COLORS = ['#f0c040','#3d9df2','#3ecf8e','#a78bfa','#e05c7e','#f97316','#06b6d4','#84cc16'];
+const colorCache = {};
+function avatarColor(name) {
+  if (!colorCache[name]) {
+    let h = 0; for (const c of name) h = (h*31 + c.charCodeAt(0)) & 0xffffffff;
+    colorCache[name] = AVATAR_COLORS[Math.abs(h) % AVATAR_COLORS.length];
+  }
+  return colorCache[name];
+}
+function initials(name) { const p = name.trim().split(' '); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+function avatarHTML(name, size=22) {
+  const c = avatarColor(name), bg = c+'28';
+  return `<span class="avatar" style="background:${bg};color:${c};border-color:${c}50;width:${size}px;height:${size}px;font-size:${Math.floor(size*.42)}px" title="${name}">${initials(name)}</span>`;
+}
+function uid()  { return 't' + Date.now() + Math.random().toString(36).slice(2,5); }
+function vuid() { return 'v' + Date.now() + Math.random().toString(36).slice(2,5); }
+
+// ─── THEME ─────────────────────────────────────────────────────────────────────
+function toggleTheme() {
+  isDark = !isDark;
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.getElementById('themeToggle').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+  try { localStorage.setItem('ea_theme', isDark ? 'dark' : 'light'); } catch(e) {}
+}
+
+// ─── SIDEBAR ───────────────────────────────────────────────────────────────────
+function renderSidebar() {
+  document.getElementById('sidebarVersions').innerHTML = versions.map(v => {
+    const n = tasks.filter(t => t.version === v.id).length;
+    return `<div class="version-item ${v.id===selectedVersion?'active':''}" onclick="selectVersion('${v.id}')">
+      <div><div class="vname">${v.number}</div><div class="vtasks">${n} task${n!==1?'s':''}</div></div>
+      <span class="badge badge-${v.status}">${v.status==='inprogress'?'Active':v.status==='released'?'Done':'Plan'}</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── VERSION HEADER ────────────────────────────────────────────────────────────
+function renderVersionHeader() {
+  const v = versions.find(x => x.id === selectedVersion); if (!v) return;
+  const vt     = tasks.filter(t => t.version === v.id);
+  const done   = vt.filter(t => t.status === 'done').length;
+  const inprog = vt.filter(t => t.status === 'inprogress').length;
+  const pct    = vt.length ? Math.round(done / vt.length * 100) : 0;
+  const pctColor = pct===100 ? 'var(--green)' : pct>50 ? 'var(--accent2)' : 'var(--text)';
+  document.getElementById('versionHeader').innerHTML = `
+    <div class="vh-left">
+      <div class="vh-title">${v.number}</div>
+      <div class="vh-subtitle">${v.date ? 'Target: '+v.date : 'No date set'} &nbsp;·&nbsp;
+        <span class="badge badge-${v.status}">${v.status==='inprogress'?'In Progress':v.status==='released'?'Released':'Planned'}</span>
+      </div>
+      <div class="vh-desc">${v.description||''}</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Completion</span>
+          <span style="color:${pctColor};font-weight:700">${pct}% &nbsp;(${done}/${vt.length})</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="vh-stats">
+        <div class="stat-chip"><div class="stat-num">${vt.length}</div><div class="stat-lbl">Total</div></div>
+        <div class="stat-chip"><div class="stat-num" style="color:var(--green)">${done}</div><div class="stat-lbl">Done</div></div>
+        <div class="stat-chip"><div class="stat-num" style="color:var(--accent)">${inprog}</div><div class="stat-lbl">Active</div></div>
+        <div class="stat-chip"><div class="stat-num" style="color:var(--muted)">${vt.length-done-inprog}</div><div class="stat-lbl">To Do</div></div>
+      </div>
+    </div>
+    <div class="vh-right">
+      <button class="btn btn-outline btn-sm" onclick="editVersion('${v.id}')">✎ Edit Version</button>
+      ${v.changelog&&v.changelog.length ? `
+        <div style="max-width:210px">
+          <div class="section-title" style="margin-bottom:6px;font-size:10px">Changelog</div>
+          ${v.changelog.slice(0,5).map(c=>`<div style="font-size:11px;color:var(--muted);margin-bottom:3px">· ${c}</div>`).join('')}
+          ${v.changelog.length>5?`<div style="font-size:11px;color:var(--accent)">+${v.changelog.length-5} more</div>`:''}
+        </div>` : ''}
+    </div>`;
+}
+
+// ─── RENDER TASKS ──────────────────────────────────────────────────────────────
+const sMap = { todo:'To Do', inprogress:'In Progress', done:'Done', blocked:'Blocked' };
+const pMap = { critical:'Critical 🔴', high:'High 🟡', medium:'Medium 🔵', low:'Low 🟢' };
+const pClr = { critical:'var(--red)', high:'var(--accent)', medium:'var(--accent2)', low:'var(--green)' };
+
+function taskCardHTML(t) {
+  const vObj = versions.find(v => v.id === t.version);
+  return `<div class="task-card p-${t.priority}${t.status==='done'?' is-done':''}"
+      draggable="true" ondragstart="dragStart(event,'${t.id}')" ondragend="dragEnd(event)"
+      onclick="openEditTask('${t.id}')">
+    <div class="tc-top">
+      <div class="tc-title">${t.title}</div>
+      <div class="tc-actions" onclick="event.stopPropagation()">
+        <div class="icon-btn" title="Edit" onclick="openEditTask('${t.id}')">✎</div>
+        <div class="icon-btn" title="Delete" onclick="openDeleteModal('${t.id}')">✕</div>
+      </div>
+    </div>
+    ${t.desc ? `<div class="tc-desc">${t.desc.length>110?t.desc.slice(0,110)+'…':t.desc}</div>` : ''}
+    <div class="tc-meta">
+      <span class="tag tag-version">${vObj?vObj.number:t.version}</span>
+      ${avatarHTML(t.assignee)}
+      <span style="font-size:10px;color:var(--muted)">${t.assignee.split(' ')[0]}</span>
+      ${t.due ? `<span class="tag tag-date">📅 ${t.due}</span>` : ''}
+      <span class="tag tag-status ${t.status}">${sMap[t.status]}</span>
+      <span class="prio-label"><span class="prio-dot" style="background:${pClr[t.priority]}"></span>${pMap[t.priority]}</span>
+    </div>
+  </div>`;
+}
+
+function renderTasks() {
+  const search  = document.getElementById('searchInput').value.toLowerCase();
+  const filterA = document.getElementById('filterAssignee').value;
+  const filterS = document.getElementById('filterStatus').value;
+  const filterP = document.getElementById('filterPriority').value;
+  let all = tasks.filter(t => t.version === selectedVersion);
+  if (search)  all = all.filter(t => t.title.toLowerCase().includes(search) || (t.desc||'').toLowerCase().includes(search) || t.assignee.toLowerCase().includes(search));
+  if (filterA) all = all.filter(t => t.assignee === filterA);
+  if (filterS) all = all.filter(t => t.status === filterS);
+  if (filterP) all = all.filter(t => t.priority === filterP);
+  const active = all.filter(t => t.status !== 'done');
+  const done   = all.filter(t => t.status === 'done');
+  document.getElementById('taskGrid').innerHTML = active.length
+    ? active.map(taskCardHTML).join('')
+    : `<div class="empty-state" style="grid-column:1/-1"><div class="es-icon">📋</div><div style="font-size:13px">No active tasks found.</div></div>`;
+  const doneSection = document.getElementById('doneSection');
+  if (done.length) {
+    doneSection.style.display = 'block';
+    document.getElementById('doneCount').textContent = `${done.length} task${done.length!==1?'s':''}`;
+    document.getElementById('doneGrid').innerHTML = done.map(taskCardHTML).join('');
+  } else {
+    doneSection.style.display = 'none';
+  }
+}
+
+function toggleDone() {
+  doneExpanded = !doneExpanded;
+  document.getElementById('doneGrid').classList.toggle('expanded', doneExpanded);
+  document.getElementById('doneChevron').classList.toggle('open', doneExpanded);
+}
+
+// ─── DRAG & DROP ───────────────────────────────────────────────────────────────
+function dragStart(e, id) {
+  draggingId = id;
+  setTimeout(() => { const el = e.target.closest('.task-card'); if(el) el.classList.add('dragging'); }, 0);
+  e.dataTransfer.effectAllowed = 'move';
+}
+function dragEnd(e) { document.querySelectorAll('.task-card').forEach(c => c.classList.remove('dragging')); }
+function laneDragOver(e, lane) { e.preventDefault(); lane.classList.add('drag-target'); }
+function laneDragLeave(lane)   { lane.classList.remove('drag-target'); }
+function laneDrop(e, status) {
+  e.preventDefault();
+  document.querySelectorAll('.lane').forEach(l => l.classList.remove('drag-target'));
+  if (!draggingId) return;
+  const t = tasks.find(x => x.id === draggingId);
+  if (t && t.status !== status) {
+    t.status = status;
+    const label = status==='inprogress' ? 'In Progress' : status.charAt(0).toUpperCase()+status.slice(1);
+    showToast(`Moved to "${label}" ✓`);
+    api('PUT', `/api/tasks/${t.id}`, t)
+      .then(() => setSyncStatus('✓ Synced', 'var(--green)'))
+      .catch(() => showToast('Sync failed — check connection', true));
+    renderSidebar(); renderVersionHeader(); refreshAssigneeFilter(); renderTasks();
+  }
+  draggingId = null;
+}
+
+function refreshAssigneeFilter() {
+  const sel = document.getElementById('filterAssignee'), cur = sel.value;
+  const names = [...new Set(tasks.filter(t=>t.version===selectedVersion).map(t=>t.assignee))].sort();
+  sel.innerHTML = `<option value="">All Assignees</option>` + names.map(n=>`<option value="${n}"${n===cur?' selected':''}>${n}</option>`).join('');
+}
+
+function selectVersion(id) {
+  selectedVersion = id; doneExpanded = false;
+  document.getElementById('doneGrid').classList.remove('expanded');
+  document.getElementById('doneChevron').classList.remove('open');
+  renderSidebar(); renderVersionHeader(); refreshAssigneeFilter(); renderTasks();
+}
+
+// ─── TIMELINE ──────────────────────────────────────────────────────────────────
+function renderTimeline() {
+  const sorted = [...versions].sort((a,b) => (a.date||'9999') < (b.date||'9999') ? -1 : 1);
+  document.getElementById('timelineList').innerHTML = sorted.map(v => {
+    const vt = tasks.filter(t => t.version === v.id);
+    const assignees = [...new Set(vt.map(t=>t.assignee))];
+    return `<div class="tl-item">
+      <div class="tl-date-col">${v.date||'—'}</div>
+      <div class="tl-dot ${v.status==='released'?'released':v.status==='inprogress'?'inprogress':'planned'}"></div>
+      <div class="tl-content">
+        <div class="tl-ver">${v.number} <span class="badge badge-${v.status}" style="margin-left:8px">${v.status==='inprogress'?'In Progress':v.status==='released'?'Released':'Planned'}</span></div>
+        <div class="tl-tasks-count">${vt.length} task${vt.length!==1?'s':''} · ${(v.description||'No description').slice(0,80)}${v.description&&v.description.length>80?'…':''}</div>
+        <div class="tl-chips">${assignees.map(a=>`<span class="tl-chip">${avatarHTML(a,18)}<span>${a.split(' ')[0]}</span></span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── FUTURE ────────────────────────────────────────────────────────────────────
+function renderFuture() {
+  const future = versions.filter(v => v.status === 'planned');
+  const grid = document.getElementById('futureGrid');
+  if (!future.length) { grid.innerHTML=`<div class="empty-state"><div class="es-icon">🚀</div><div style="font-size:13px">No future releases planned yet.</div></div>`; return; }
+  grid.innerHTML = future.map(v => {
+    const vt = tasks.filter(t => t.version === v.id);
+    return `<div class="future-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <div class="future-ver">${v.number}</div>
+        <div style="font-size:11px;color:var(--muted)">${v.date||'TBD'}</div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${v.description||'No description'}</div>
+      ${vt.length?`<div class="section-title" style="margin-top:10px;font-size:10px">Tasks (${vt.length})</div>${vt.map(t=>`<div class="future-task-row">${t.title}</div>`).join('')}`:''}
+      ${v.changelog&&v.changelog.length?`<div class="section-title" style="margin-top:12px;font-size:10px">Changes</div>${v.changelog.map(c=>`<div class="future-task-row">${c}</div>`).join('')}`:''}
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-outline btn-sm" onclick="editVersion('${v.id}')">✎ Edit</button>
+        <button class="btn btn-primary btn-sm" onclick="selectVersion('${v.id}');switchPage('tasks')">View Tasks →</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── PAGE SWITCHING ────────────────────────────────────────────────────────────
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  ['tasks','timeline','future'].forEach((p,i) => { if(p===page) document.querySelectorAll('.tab-btn')[i].classList.add('active'); });
+  if (page==='timeline') renderTimeline();
+  if (page==='future')   renderFuture();
+}
+
+// ─── TASK MODAL ────────────────────────────────────────────────────────────────
+function populateVersionSelect(selId) {
+  document.getElementById('tVersion').innerHTML = versions.map(v=>`<option value="${v.id}"${v.id===selId?' selected':''}>${v.number}</option>`).join('');
+}
+function openTaskModal() {
+  editingTaskId = null;
+  document.getElementById('taskModalTitle').textContent = 'Add Task';
+  ['tTitle','tDesc','tAssignee','tDue'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('tPriority').value = 'medium';
+  document.getElementById('tStatus').value   = 'todo';
+  populateVersionSelect(selectedVersion);
+  document.getElementById('taskModal').classList.add('open');
+}
+function openEditTask(id) {
+  const t = tasks.find(x=>x.id===id); if(!t) return;
+  editingTaskId = id;
+  document.getElementById('taskModalTitle').textContent = 'Edit Task';
+  document.getElementById('tTitle').value    = t.title;
+  document.getElementById('tDesc').value     = t.desc||'';
+  document.getElementById('tAssignee').value = t.assignee;
+  document.getElementById('tDue').value      = t.due||'';
+  document.getElementById('tPriority').value = t.priority;
+  document.getElementById('tStatus').value   = t.status;
+  populateVersionSelect(t.version);
+  document.getElementById('taskModal').classList.add('open');
+}
+function closeTaskModal() { document.getElementById('taskModal').classList.remove('open'); }
+
+async function saveTask() {
+  const title = document.getElementById('tTitle').value.trim();
+  const assignee = document.getElementById('tAssignee').value.trim();
+  if (!title||!assignee) { showToast('Title and Assignee are required.',true); return; }
+  const data = { title, assignee,
+    desc:     document.getElementById('tDesc').value.trim(),
+    version:  document.getElementById('tVersion').value,
+    due:      document.getElementById('tDue').value,
+    priority: document.getElementById('tPriority').value,
+    status:   document.getElementById('tStatus').value
+  };
+  try {
+    if (editingTaskId) {
+      Object.assign(tasks.find(t=>t.id===editingTaskId), data);
+      await api('PUT', `/api/tasks/${editingTaskId}`, data);
+      showToast('Task updated ✓');
+    } else {
+      const newTask = { id: uid(), ...data };
+      tasks.push(newTask);
+      await api('POST', '/api/tasks', newTask);
+      showToast('Task added ✓');
+    }
+    closeTaskModal();
+    renderSidebar(); renderVersionHeader(); refreshAssigneeFilter(); renderTasks();
+  } catch(e) { showToast('Save failed: ' + e.message, true); }
+}
+
+// ─── VERSION MODAL ─────────────────────────────────────────────────────────────
+function addChangelogRow(val='') {
+  const wrap = document.getElementById('changelogItems');
+  const row  = document.createElement('div'); row.className='vm-change-row';
+  row.innerHTML = `<input class="form-input changelog-entry" placeholder="Change description" value="${val}"/><div class="icon-btn" onclick="this.parentElement.remove()">✕</div>`;
+  wrap.appendChild(row);
+}
+function openVersionModal(future=false) {
+  editingVersionId = null;
+  document.getElementById('versionModalTitle').textContent = future ? 'Plan Future Release' : 'Add Version';
+  ['vNumber','vDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('vDate').value   = '';
+  document.getElementById('vStatus').value = future ? 'planned' : 'inprogress';
+  document.getElementById('changelogItems').innerHTML = '';
+  addChangelogRow();
+  document.getElementById('versionModal').classList.add('open');
+}
+function editVersion(id) {
+  const v = versions.find(x=>x.id===id); if(!v) return;
+  editingVersionId = id;
+  document.getElementById('versionModalTitle').textContent = 'Edit Version';
+  document.getElementById('vNumber').value = v.number;
+  document.getElementById('vDate').value   = v.date||'';
+  document.getElementById('vStatus').value = v.status;
+  document.getElementById('vDesc').value   = v.description||'';
+  document.getElementById('changelogItems').innerHTML = '';
+  (v.changelog||[]).forEach(c=>addChangelogRow(c));
+  if (!v.changelog||!v.changelog.length) addChangelogRow();
+  document.getElementById('versionModal').classList.add('open');
+}
+function closeVersionModal() { document.getElementById('versionModal').classList.remove('open'); }
+
+async function saveVersion() {
+  const number = document.getElementById('vNumber').value.trim();
+  if (!number) { showToast('Version number required.',true); return; }
+  const changelog = [...document.querySelectorAll('.changelog-entry')].map(i=>i.value.trim()).filter(Boolean);
+  const data = { number, date:document.getElementById('vDate').value, status:document.getElementById('vStatus').value,
+                 description:document.getElementById('vDesc').value.trim(), changelog };
+  try {
+    if (editingVersionId) {
+      Object.assign(versions.find(v=>v.id===editingVersionId), data);
+      await api('PUT', `/api/versions/${editingVersionId}`, data);
+      showToast('Version updated ✓');
+    } else {
+      const newVer = { id: vuid(), ...data };
+      versions.push(newVer);
+      await api('POST', '/api/versions', newVer);
+      showToast('Version added ✓');
+    }
+    closeVersionModal();
+    renderSidebar(); renderVersionHeader(); renderFuture(); renderTimeline();
+  } catch(e) { showToast('Save failed: ' + e.message, true); }
+}
+
+// ─── DELETE ────────────────────────────────────────────────────────────────────
+function openDeleteModal(id) { deletingTaskId=id; document.getElementById('deleteModal').classList.add('open'); }
+function closeDeleteModal()  { document.getElementById('deleteModal').classList.remove('open'); }
+async function confirmDelete() {
+  const id = deletingTaskId;
+  tasks = tasks.filter(t=>t.id!==id);
+  closeDeleteModal();
+  renderSidebar(); renderVersionHeader(); refreshAssigneeFilter(); renderTasks();
+  try {
+    await api('DELETE', `/api/tasks/${id}`);
+    showToast('Task deleted.');
+  } catch(e) { showToast('Delete failed — refresh to re-sync', true); }
+}
+
+// ─── EXPORT ────────────────────────────────────────────────────────────────────
+function exportTasks() {
+  const vt = tasks.filter(t=>t.version===selectedVersion);
+  const v  = versions.find(x=>x.id===selectedVersion);
+  let csv  = 'Title,Assignee,Due,Priority,Status,Description\n';
+  vt.forEach(t=>{ csv+=`"${t.title}","${t.assignee}","${t.due}","${t.priority}","${t.status}","${(t.desc||'').replace(/"/g,'""')}"\n`; });
+  const a = document.createElement('a');
+  a.href  = URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download = `${v?v.number:'tasks'}-tasks.csv`; a.click();
+  showToast('Exported ✓');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg, err=false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.borderColor = err ? 'var(--red)' : 'var(--green)';
+  t.style.color       = err ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2400);
+}
+
+['taskModal','versionModal','deleteModal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target===this) {
+      if (id==='taskModal') closeTaskModal();
+      else if (id==='versionModal') closeVersionModal();
+      else closeDeleteModal();
+    }
+  });
+});
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+document.getElementById('themeToggle').textContent = isDark ? '🌙 Dark' : '☀️ Light';
+
+async function init() {
+  try {
+    const data = await api('GET', '/api/data');
+    versions = data.versions || [];
+    tasks    = data.tasks    || [];
+    if (versions.length) selectedVersion = versions[0].id;
+    renderSidebar(); renderVersionHeader(); refreshAssigneeFilter(); renderTasks();
+  } catch(e) {
+    document.getElementById('versionHeader').innerHTML =
+      `<div style="color:var(--red);font-size:13px;padding:8px">
+        ⚠ Could not connect to D1. Check that:<br>
+        1. The D1 binding is named <strong>DB</strong> in Pages → Settings → Functions<br>
+        2. The <code>functions/api/[[route]].js</code> file is in your repo<br>
+        3. You've redeployed after adding the binding
+      </div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
